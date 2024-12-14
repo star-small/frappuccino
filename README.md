@@ -1,3 +1,17 @@
+# Usage
+## to check:
+```bash
+docker ps
+```
+## launch psql:
+```bash
+docker-compose up --build
+```
+``` bash
+docker exec -it frappuccino_db_1 bash
+psql -U latte -d frappuccino
+```
+
 # frappuccino
 
 ## Learning Objectives

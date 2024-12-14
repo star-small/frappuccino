@@ -1,4 +1,9 @@
-CREATE TABLE Inventory(
+-- Create ENUM types
+CREATE TYPE order_status AS ENUM ('open', 'closed');
+CREATE TYPE transaction_type AS ENUM ('add', 'sub', 'info changed');
+
+-- Create Inventory table
+CREATE TABLE Inventory (
     IngredientID VARCHAR(50) PRIMARY KEY,
     Name VARCHAR(50) NOT NULL,
     Quantity INT NOT NULL,
@@ -6,7 +11,8 @@ CREATE TABLE Inventory(
     Content JSONB NOT NULL
 );
 
-CREATE TABLE Menu_items(
+-- Create Menu_items table
+CREATE TABLE Menu_items (
     ID VARCHAR(50) PRIMARY KEY,
     Name VARCHAR(50) NOT NULL,
     Description TEXT NOT NULL,
@@ -14,32 +20,33 @@ CREATE TABLE Menu_items(
     Content JSONB NOT NULL
 );
 
-CREATE TABLE Orders(
+-- Create Orders table
+CREATE TABLE Orders (
     OrderID VARCHAR(50) PRIMARY KEY,
     CustomerName VARCHAR(50) NOT NULL,
-    Status ENUM('open', 'closed'),
-    CreatedAt DATETIME NOT NULL,
+    Status order_status,  -- Use ENUM type
+    CreatedAt TIMESTAMP NOT NULL,  -- Use TIMESTAMP instead of DATETIME
     Content JSONB NOT NULL
 );
 
-CREATE TABLE Inventory_transactions(
-    TransactionID INTEGER PRIMARY KEY AUTOINCREMENT,
+-- Create Inventory_transactions table
+CREATE TABLE Inventory_transactions (
+    TransactionID SERIAL PRIMARY KEY,  -- Use SERIAL for auto-incrementing
     IngredientID VARCHAR(50) NOT NULL,
-    Date DATETIME NOT NULL,
+    Date TIMESTAMP NOT NULL,  -- Use TIMESTAMP instead of DATETIME
     QuantityChanged INT NOT NULL,
-    Type ENUM('add', 'sub', 'info changed'),
+    Type transaction_type,  -- Use ENUM type
     Content JSONB NOT NULL,
-    CHECK Type = (
-        CASE Type
-            WHEN QuantityChanged > 0 THEN 'add' ,
-            WHEN QuantityChanged < 0 THEN 'sub',
-            ELSE 'info changed'
-        END
+    CHECK (
+        (Type = 'add' AND QuantityChanged > 0) OR
+        (Type = 'sub' AND QuantityChanged < 0) OR
+        (Type = 'info changed' AND QuantityChanged = 0)
     ),
     FOREIGN KEY (IngredientID) REFERENCES Inventory (IngredientID)
 );
 
-CREATE TABLE Menu_item_ingredients(
+-- Create Menu_item_ingredients table
+CREATE TABLE Menu_item_ingredients (
     ItemID VARCHAR(50) NOT NULL,
     IngredientID VARCHAR(50) NOT NULL,
     Quantity INT NOT NULL,
@@ -48,15 +55,17 @@ CREATE TABLE Menu_item_ingredients(
     FOREIGN KEY (ItemID) REFERENCES Menu_items (ID)
 );
 
-CREATE TABLE Price_history(
+-- Create Price_history table
+CREATE TABLE Price_history (
     MenuID VARCHAR(50) NOT NULL,
     Price FLOAT NOT NULL,
-    ChangedAt DATETIME NOT NULL,
+    ChangedAt TIMESTAMP NOT NULL,  -- Use TIMESTAMP instead of DATETIME
     Content JSONB NOT NULL,
     FOREIGN KEY (MenuID) REFERENCES Menu_items (ID)
 );
 
-CREATE TABLE Order_items(
+-- Create Order_items table
+CREATE TABLE Order_items (
     MenuID VARCHAR(50) NOT NULL,
     OrderID VARCHAR(50) NOT NULL,
     Quantity INT NOT NULL,
@@ -65,11 +74,12 @@ CREATE TABLE Order_items(
     FOREIGN KEY (MenuID) REFERENCES Menu_items (ID)
 );
 
-CREATE TABLE Order_status_history(
+-- Create Order_status_history table
+CREATE TABLE Order_status_history (
     OrderID VARCHAR(50) NOT NULL,
-    CreatedAt DATETIME NOT NULL,
-    Changed BOOLEAN DEFAULT('false'),
-    ClosedAt DATETIME NOT NULL,
+    CreatedAt TIMESTAMP NOT NULL,  -- Use TIMESTAMP instead of DATETIME
+    Changed BOOLEAN DEFAULT FALSE,  -- Default 'false' for BOOLEAN
+    ClosedAt TIMESTAMP,  -- Use TIMESTAMP instead of DATETIME
     Content JSONB NOT NULL,
     FOREIGN KEY (OrderID) REFERENCES Orders (OrderID)
 );
